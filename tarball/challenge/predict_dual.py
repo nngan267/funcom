@@ -4,7 +4,7 @@ import traceback
 import pickle
 import argparse
 import collections
-from keras import metrics
+from tf_keras import metrics
 import random
 import tensorflow as tf
 import numpy as np
@@ -12,7 +12,7 @@ import numpy as np
 seed = 1337
 random.seed(seed)
 np.random.seed(seed)
-tf.set_random_seed(seed)
+tf.random.set_seed(seed)
 
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, wait, as_completed
 import multiprocessing
@@ -24,7 +24,7 @@ from timeit import default_timer as timer
 
 from model import create_model
 from myutils import prep, drop, statusout, batch_gen, seq2sent, index2word, init_tf
-import keras
+import tf_keras as keras
 
 from models.attendgru import top2, top3, top5
 

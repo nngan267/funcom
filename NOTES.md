@@ -1,11 +1,44 @@
-# Replication log
+# Replication log: LeClair et al. (ICSE'19), ast-attendgru
 
-## Kaggle Environment (16/12/2026)
-- GPU: 2x Tesla T4 15GB
+## Môi trường Kaggle (16/12/2026)
+- GPU: 2x Tesla T4 15GB (dùng 1)
 - Python 3.13.16 | TF 2.21.0 | Keras 3.13.2 | tf-keras 2.21.0 | numpy 2.1.3 | nltk 3.9.1
-- Note: Python 3.13 -> cannot install original TF 1.12 -> need to part into tf-keras
+- Python 3.13 → không cài được TF 1.12 gốc → phải port code sang tf-keras
+- Keras 3 đã bỏ CuDNNGRU, fit_generator → lý do code gốc không chạy
+- numpy 2 không cho tạo mảng từ các mảng khác độ dài → sẽ lỗi trong predict.py
 
-## Kaggle Environment (16/12/2026)
-- GPU: 2x Tesla T4 15GB
-- Python 3.13.16 | TF 2.21.0 | Keras 3.13.2 | tf-keras 2.21.0 | numpy 2.1.3 | nltk 3.9.1
-- Note: Python 3.13 -> cannot install original TF 1.12 -> need to port into tf-keras
+## Dữ liệu (17/12/2026)
+- Nguồn: https://icse2018.s3.us-east-2.amazonaws.com/funcom.tar.gz (3.8GB nén, 23GB giải nén)
+- Giải nén vào /tmp/funcom-data (không để trong /kaggle/working vì giới hạn 20GB)
+- --data cho train/predict: /tmp/funcom-data/funcom/data/standard
+  (dataset.pkl 2.2GB, dats.tok, coms.tok, smls.tok)
+- --data cho bleu.py: /tmp/funcom-data/funcom/data/standard/output (chứa coms.test)
+- output/ còn chứa dữ liệu dạng text thô (coms/dats/smls .train/.val/.test) và dataset.srcml
+- data/sbt/: dataset cho baseline SBT; smls.tok là symlink hỏng → ../challengeset/smls.tok (không có trong file nén)
+
+## Code trong file nén khác code GitHub
+- File nén có thêm: predict_dual.py (ensemble attendgru + ast-attendgru, Section VIII), train_2.py, myutils_2.py
+- Model chính: GitHub = models/ast_attendgru_xtra.py, file nén = models/ast_attendgru.py
+- Kiến trúc giống nhau, chỉ khác tên biến
+- MÂU THUẪN: bản GitHub ghi đè tdatlen = 50 ("ICSE'19 submission version"), paper viết 100
+
+## Model đã train của tác giả
+- standard/outdir/mdl-final-ast-attendgru.h5 (paper: 19.6 BLEU)
+- challenge/outdir/xtra_E03_TA0.63_VA0.60.h5 (paper: 9.47 BLEU)
+- Không có model attendgru → muốn tái tạo ensemble (20.9) phải tự train attendgru
+- Không có file prediction sẵn
+
+## Thông số đọc từ mdl-final-ast-attendgru.h5 (bằng h5py)
+- code_len = 100 | ast_len = 100 | com_len = 13  → input code là 100, KHÔNG phải 50
+- vocab: code 75000 | ast 75000 | comment 10908
+- embedding: code 100 | ast 10 | comment 100
+- 3x CuDNNGRU 256 units | TimeDistributed Dense 256 relu | Dense 10908 softmax
+- optimizer: Adam mặc định (lr 0.001) | loss: categorical_crossentropy | metrics: accuracy
+- keras_version: 2.3.1 (README ghi 2.2.4 → không khớp)
+- Paper không nói optimizer/learning rate → lấy từ file .h5
+
+## Tiến độ
+- [x] Bước 0: GitHub fork + branch tf2-port, HF repo, Kaggle secrets
+- [x] Bước 1: tf-keras 2.21 OK, GRU chạy trên GPU
+- [ ] Bước 2: đang làm — đã tải data, xem cấu trúc, đọc model .h5
+- [ ] Bước 3: port code sang TF2

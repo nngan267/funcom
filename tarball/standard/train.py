@@ -279,7 +279,7 @@ if __name__ == '__main__':
         callbacks.append(LambdaCallback(on_epoch_end=_upload))
 
     try:
-        model.fit(gen, steps_per_epoch=steps, epochs=epochs, verbose=1, max_queue_size=3, callbacks=callbacks, validation_data=valgen, validation_steps=valsteps)# 
+        model.fit(gen, steps_per_epoch=steps, epochs=epochs, verbose=1, max_queue_size=1, callbacks=callbacks, validation_data=valgen, validation_steps=valsteps)# 
     except Exception as ex:
         print(ex)
         traceback.print_exc(file=sys.stdout)

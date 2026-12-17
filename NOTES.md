@@ -50,3 +50,11 @@
 - → train trên dataset/tokenizer KHÁC (có thể là thư mục challengeset, không có trong file nén)
 - → có thể không đánh giá lại được bằng trọng số tác giả, cần kiểm tra vocab của các file .tok
 - Câu hỏi mở: cổng code nhận số 0 (--zero-dats) hay nhận AST?
+
+## PHÁT HIỆN QUAN TRỌNG: tokenizer trong data/standard (17/12/2026)
+- vocab: code 50000 | comment 44707 | AST 50000
+- → KHỚP model challenge (xtra_E03), KHÔNG khớp model standard (75000/10908/75000)
+- → Có thể đánh giá lại model challenge (9.47 BLEU) bằng trọng số tác giả
+- → KHÔNG đánh giá lại được model standard (19.6) bằng trọng số tác giả: thiếu tokenizer tương ứng
+- → Thí nghiệm standard phải tự train; cần hỏi anh về nguồn dữ liệu khớp với model standard
+- Lỗi "No module named tokenizer" dù file tồn tại → do cache import → thêm importlib.invalidate_caches()

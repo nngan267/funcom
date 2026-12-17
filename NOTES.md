@@ -42,3 +42,11 @@
 - [x] Bước 1: tf-keras 2.21 OK, GRU chạy trên GPU
 - [ ] Bước 2: đang làm — đã tải data, xem cấu trúc, đọc model .h5
 - [ ] Bước 3: port code sang TF2
+
+## Thông số đọc từ challenge/outdir/xtra_E03_TA0.63_VA0.60.h5
+- Kiến trúc giống standard: 3 input (100, 100, 13), embedding 100/10/100, 3x GRU 256
+- vocab: code 50000 | ast 50000 | comment 44707 (standard: 75000/75000/10908)
+- keras_version 2.1.6 | Adam lr 0.001 | categorical_crossentropy
+- → train trên dataset/tokenizer KHÁC (có thể là thư mục challengeset, không có trong file nén)
+- → có thể không đánh giá lại được bằng trọng số tác giả, cần kiểm tra vocab của các file .tok
+- Câu hỏi mở: cổng code nhận số 0 (--zero-dats) hay nhận AST?

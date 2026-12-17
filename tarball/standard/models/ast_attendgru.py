@@ -1,9 +1,9 @@
-from keras.models import Model
-from keras.layers import Input, Maximum, Dense, Embedding, Reshape, GRU, merge, LSTM, Dropout, BatchNormalization, Activation, concatenate, multiply, MaxPooling1D, Conv1D, Flatten, Bidirectional, CuDNNGRU, RepeatVector, Permute, TimeDistributed, dot
-from keras.backend import tile, repeat, repeat_elements
-from keras.optimizers import RMSprop, Adamax
-import keras
-import keras.utils
+from tf_keras.models import Model
+from tf_keras.layers import Input, Maximum, Dense, Embedding, Reshape, GRU, LSTM, Dropout, BatchNormalization, Activation, concatenate, multiply, MaxPooling1D, Conv1D, Flatten, Bidirectional, GRU, RepeatVector, Permute, TimeDistributed, dot
+from tf_keras.backend import tile, repeat, repeat_elements
+from tf_keras.optimizers import RMSprop, Adamax
+import tf_keras as keras
+pass
 import tensorflow as tf
 
 class AstAttentionGRUModel:
@@ -33,18 +33,18 @@ class AstAttentionGRUModel:
 
         # Encoder1 - AST
         # Returns sequences at each time step and state after final step
-        ast_encoder = CuDNNGRU(self.recurrent_units, return_state=True, return_sequences=True)
+        ast_encoder = GRU(self.recurrent_units, return_state=True, return_sequences=True)
         ast_encoder_out, ast_state = ast_encoder(ast_embedding)
 
         # Encoder2 - source code
         # Returns sequences at each time step and state after final step
-        src_encoder = CuDNNGRU(self.recurrent_units, return_state=True, return_sequences=True)
+        src_encoder = GRU(self.recurrent_units, return_state=True, return_sequences=True)
         src_encoder_out, src_state = src_encoder(src_embedding, initial_state=ast_state)
         
 
         # Decoder
         decoder_embedding = Embedding(output_dim=self.embdims, input_dim=self.comvocabsize, mask_zero=False)(com_input)
-        decoder = CuDNNGRU(self.recurrent_units, return_sequences=True)
+        decoder = GRU(self.recurrent_units, return_sequences=True)
         decoder_out = decoder(decoder_embedding, initial_state=src_state)
 
         # AST Attention

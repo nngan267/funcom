@@ -12,13 +12,13 @@ import numpy as np
 seed = 1337
 random.seed(seed)
 np.random.seed(seed)
-tf.set_random_seed(seed)
+tf.random.set_seed(seed)
 
-import keras
-import keras.utils
-from keras.backend.tensorflow_backend import set_session
-from keras.callbacks import ModelCheckpoint, LambdaCallback, Callback
-import keras.backend as K
+import tf_keras as keras
+pass
+pass
+from tf_keras.callbacks import ModelCheckpoint, LambdaCallback, Callback
+import tf_keras.backend as K
 from time import gmtime, strftime
 from model import create_model
 from myutils_2 import prep, drop, batch_gen, init_tf, batch_gen_train_bleu, seq2sent
@@ -263,7 +263,7 @@ if __name__ == '__main__':
     callbacks = [ checkpoint ]
 
     try:
-        model.fit_generator(gen, steps_per_epoch=steps, epochs=epochs, verbose=1, max_queue_size=10, callbacks=callbacks, validation_data=valgen, validation_steps=valsteps)# 
+        model.fit(gen, steps_per_epoch=steps, epochs=epochs, verbose=1, max_queue_size=10, callbacks=callbacks, validation_data=valgen, validation_steps=valsteps)# 
     except Exception as ex:
         print(ex)
         traceback.print_exc(file=sys.stdout)

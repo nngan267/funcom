@@ -1,7 +1,7 @@
 import sys
-import javalang
+
 from timeit import default_timer as timer
-import keras
+import tf_keras as keras
 import numpy as np
 import tensorflow as tf
 import random
@@ -18,14 +18,10 @@ start = 0
 end = 0
 
 def init_tf(gpu, horovod=False):
-    from keras.backend.tensorflow_backend import set_session
-    
-    config = tf.ConfigProto()
-    config = tf.ConfigProto(log_device_placement=False)
-    config.gpu_options.allow_growth = True
-    config.gpu_options.visible_device_list = gpu
-
-    set_session(tf.Session(config=config))
+    import os
+    os.environ['CUDA_VISIBLE_DEVICES'] = gpu
+    for g in tf.config.list_physical_devices('GPU'):
+        tf.config.experimental.set_memory_growth(g, True)
 
 def prep(msg):
     global start
@@ -97,7 +93,7 @@ class batch_gen(keras.utils.Sequence):
         random.shuffle(self.allfids)
 
     def divideseqs(self, batchfids, seqdata, comvocabsize, tt):
-        import keras.utils
+        pass
         
         datseqs = list()
         comseqs = list()
@@ -137,7 +133,7 @@ class batch_gen(keras.utils.Sequence):
         return [[datseqs, comseqs], comouts]
 
     def divideseqs_ast(self, batchfids, seqdata, comvocabsize, tt):
-        import keras.utils
+        pass
         
         datseqs = list()
         comseqs = list()
@@ -226,7 +222,7 @@ class batch_gen_train_bleu(keras.utils.Sequence):
         pass
         
     def divideseqs(self, batchfids, seqdata, comvocabsize, tt):
-        import keras.utils
+        pass
         
         datseqs = list()
         comseqs = list()
@@ -266,7 +262,7 @@ class batch_gen_train_bleu(keras.utils.Sequence):
         return [[datseqs, comseqs], comouts]
 
     def divideseqs_ast(self, batchfids, seqdata, comvocabsize, tt):
-        import keras.utils
+        pass
         
         datseqs = list()
         comseqs = list()

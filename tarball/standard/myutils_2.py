@@ -1,11 +1,11 @@
 import sys
-import javalang
+
 from timeit import default_timer as timer
-import keras
+import tf_keras as keras
 import numpy as np
 import tensorflow as tf
 import random
-from keras.preprocessing.sequence import pad_sequences
+from tf_keras.preprocessing.sequence import pad_sequences
 
 # do NOT import keras in this header area, it will break predict.py
 # instead, import keras as needed in each function
@@ -19,7 +19,7 @@ start = 0
 end = 0
 
 def init_tf(gpu, horovod=False):
-    from keras.backend.tensorflow_backend import set_session
+    pass
     
     config = tf.ConfigProto()
     config = tf.ConfigProto(log_device_placement=False)
@@ -98,7 +98,7 @@ class batch_gen(keras.utils.Sequence):
         random.shuffle(self.allfids)
 
     def divideseqs(self, batchfids, seqdata, comvocabsize, tt):
-        import keras.utils
+        pass
         
         datseqs = list()
         comseqs = list()
@@ -138,7 +138,7 @@ class batch_gen(keras.utils.Sequence):
         return [[datseqs, comseqs], comouts]
 
     def divideseqs_ast(self, batchfids, seqdata, comvocabsize, tt):
-        import keras.utils
+        pass
         
         datseqs = list()
         comseqs = list()
@@ -227,7 +227,7 @@ class batch_gen_train_bleu(keras.utils.Sequence):
         pass
         
     def divideseqs(self, batchfids, seqdata, comvocabsize, tt):
-        import keras.utils
+        pass
         
         datseqs = list()
         comseqs = list()
@@ -267,7 +267,7 @@ class batch_gen_train_bleu(keras.utils.Sequence):
         return [[datseqs, comseqs], comouts]
 
     def divideseqs_ast(self, batchfids, seqdata, comvocabsize, tt):
-        import keras.utils
+        pass
         
         datseqs = list()
         comseqs = list()

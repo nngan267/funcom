@@ -45,6 +45,7 @@ if __name__ == '__main__':
     parser.add_argument('--challenge', action='store_true', default=False)
     parser.add_argument('--obfuscate', action='store_true', default=False)
     parser.add_argument('--sbt', action='store_true', default=False)
+    parser.add_argument('--split', type=str, default='test')
     args = parser.parse_args()
     outdir = args.outdir
     dataprep = args.dataprep
@@ -86,7 +87,7 @@ if __name__ == '__main__':
     refs = list()
     newpreds = list()
     d = 0
-    targets = open('%s/coms.test' % (dataprep), 'r')
+    targets = open('%s/coms.%s' % (dataprep, args.split), 'r')
     for line in targets:
         (fid, com) = line.split(',')
         fid = int(fid)

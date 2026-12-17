@@ -1,7 +1,7 @@
-from keras.models import Model
-from keras.layers import Input, Dense, Embedding, Reshape, GRU, merge, LSTM, Dropout, BatchNormalization, Activation, concatenate, multiply, MaxPooling1D, Conv1D, Flatten
-from keras.optimizers import RMSprop
-import keras
+from tf_keras.models import Model
+from tf_keras.layers import Input, Dense, Embedding, Reshape, GRU, LSTM, Dropout, BatchNormalization, Activation, concatenate, multiply, MaxPooling1D, Conv1D, Flatten
+from tf_keras.optimizers import RMSprop
+import tf_keras as keras
 import tensorflow as tf
 
 from models.attendgru import AttentionGRUModel

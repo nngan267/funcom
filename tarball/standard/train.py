@@ -12,13 +12,13 @@ import numpy as np
 seed = 1337
 random.seed(seed)
 np.random.seed(seed)
-tf.set_random_seed(seed)
+tf.random.set_seed(seed)
 
-import keras
-import keras.utils
-from keras.backend.tensorflow_backend import set_session
-from keras.callbacks import ModelCheckpoint, LambdaCallback, Callback
-import keras.backend as K
+import tf_keras as keras
+pass
+pass
+from tf_keras.callbacks import ModelCheckpoint, LambdaCallback, Callback
+import tf_keras.backend as K
 from time import gmtime, strftime
 from model import create_model
 from myutils import prep, drop, batch_gen, init_tf, batch_gen_train_bleu, seq2sent
@@ -131,6 +131,9 @@ if __name__ == '__main__':
     dset.add_argument('--body', dest='body', action='store_true', default=False)
     dset.add_argument('--sig', dest='sig', action='store_true', default=False)
     dset.add_argument('--stand', dest='stand', action='store_true', default=False)
+    parser.add_argument('--steps', type=int, default=0)
+    parser.add_argument('--valsteps', type=int, default=0)
+    parser.add_argument('--hf-repo', dest='hf_repo', type=str, default='')
     args = parser.parse_args()
     
     outdir = args.outdir
@@ -208,7 +211,9 @@ if __name__ == '__main__':
         print(seqdata['dtest'][list(seqdata['dtest'].keys())[0]])
 
     steps = int(len(seqdata['ctrain'])/batch_size)+1
-    valsteps = int(len(seqdata['cval'])/100)+1
+    valsteps = int(len(seqdata['cval'])/batch_size)+1   # TF2: phải khớp số batch của valgen
+    if args.steps > 0: steps = args.steps
+    if args.valsteps > 0: valsteps = args.valsteps
     datvocabsize = datstok.vocab_size
     comvocabsize = comstok.vocab_size
     if not sbt:
@@ -251,7 +256,7 @@ if __name__ == '__main__':
 
     gen = batch_gen(seqdata, comvocabsize, 'train', modeltype, num_inputs, batch_size=batch_size)
     #checkpoint = ModelCheckpoint(outdir+'/'+modeltype+'_E{epoch:02d}_TA{acc:.2f}_VA{val_acc:.2f}_VB{val_bleu:}.h5', monitor='val_loss')
-    checkpoint = ModelCheckpoint(outdir+'/'+modelname+'_E{epoch:02d}_TA{acc:.2f}_VA{val_acc:.2f}.h5', monitor='val_loss')
+    checkpoint = ModelCheckpoint(outdir+'/'+modelname+'_E{epoch:02d}_TA{accuracy:.2f}_VA{val_accuracy:.2f}.h5', monitor='val_loss', save_weights_only=True)
     valgen = batch_gen(seqdata, comvocabsize, 'val', modeltype, num_inputs, batch_size=batch_size)
 
     # If you want it to calculate BLEU Score after each epoch use callback_valgen and test_cb
@@ -260,14 +265,26 @@ if __name__ == '__main__':
     #test_cb = mycallback(callback_valgen, steps)
     #####
     callbacks = [ checkpoint ]
+    if args.hf_repo:
+        import glob
+        from huggingface_hub import HfApi
+        def _upload(epoch, logs):
+            try:
+                f = sorted(glob.glob('%s/%s_E%02d_*.h5' % (outdir, modelname, epoch+1)))[-1]
+                HfApi().upload_file(path_or_fileobj=f, path_in_repo='standard/' + os.path.basename(f),
+                                    repo_id=args.hf_repo, repo_type='dataset')
+                print('\nuploaded to HF:', f)
+            except Exception as ex:
+                print('\nHF upload failed:', ex)
+        callbacks.append(LambdaCallback(on_epoch_end=_upload))
 
     try:
-        model.fit_generator(gen, steps_per_epoch=steps, epochs=epochs, verbose=1, max_queue_size=10, callbacks=callbacks, validation_data=valgen, validation_steps=valsteps)# 
+        model.fit(gen, steps_per_epoch=steps, epochs=epochs, verbose=1, max_queue_size=3, callbacks=callbacks, validation_data=valgen, validation_steps=valsteps)# 
     except Exception as ex:
         print(ex)
         traceback.print_exc(file=sys.stdout)
 
     prep('saving model... ')
     m_name = '%s/mdl-final-%s.h5' % (outdir, modelname)
-    model.save(m_name)
+    model.save_weights(m_name)
     drop()

@@ -4,7 +4,7 @@ import traceback
 import pickle
 import argparse
 import collections
-from keras import metrics
+from tf_keras import metrics
 import random
 import tensorflow as tf
 import numpy as np
@@ -12,7 +12,7 @@ import numpy as np
 seed = 1337
 random.seed(seed)
 np.random.seed(seed)
-tf.set_random_seed(seed)
+tf.random.set_seed(seed)
 
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, wait, as_completed
 import multiprocessing
@@ -24,7 +24,7 @@ from timeit import default_timer as timer
 
 from model import create_model
 from myutils import prep, drop, statusout, batch_gen, seq2sent, index2word, init_tf
-import keras
+import tf_keras as keras
 
 from models.attendgru import top2, top3, top5
 
@@ -84,7 +84,7 @@ def load_model_from_weights(modelpath, modeltype, datvocabsize, comvocabsize, sm
     config['smlvocabsize'] = smlvocabsize
     config['smllen'] = smllen
 
-    model = create_model(modeltype, config)
+    _, model = create_model(modeltype, config)
     model.load_weights(modelpath)
     return model
 
@@ -104,6 +104,8 @@ if __name__ == '__main__':
     parser.add_argument('--obfuscate', action='store_true', default=False)
     parser.add_argument('--sbt', action='store_true', default=False)
     parser.add_argument('--sig', action='store_true', default=False)
+    parser.add_argument('--limit', type=int, default=0)
+    parser.add_argument('--split', type=str, default='test')
 
     args = parser.parse_args()
     
@@ -168,7 +170,11 @@ if __name__ == '__main__':
 
 
 
+    sp = args.split   # 'test' hoặc 'val' (dùng val để chọn epoch tốt nhất, như paper)
+    seqdata['ctest'], seqdata['dtest'], seqdata['stest'] = seqdata['c'+sp], seqdata['d'+sp], seqdata['s'+sp]
     allfids = list(seqdata['ctest'].keys())
+    if args.limit > 0:
+        allfids = allfids[:args.limit]
     datvocabsize = datstok.vocab_size
     comvocabsize = comstok.vocab_size
     if not sbt:
@@ -181,7 +187,7 @@ if __name__ == '__main__':
 
     prep('loading model...')
     #try:
-    model = keras.models.load_model(modelfile, custom_objects={'top2': top2, 'top3': top3, 'top5':top5})
+    model = load_model_from_weights(modelfile, modeltype, datvocabsize, comvocabsize, smlvocabsize, datlen, comlen, smllen)
     #except:
         #print("NO")
         #exit()
@@ -206,9 +212,9 @@ if __name__ == '__main__':
              # should be fixed size anyway
 
             if num_inputs == 3:
-                batch[fid] = np.asarray([dat, comstart, sml])
+                batch[fid] = [dat, comstart.copy(), sml]
             else:
-                batch[fid] = np.asarray([dat, comstart])
+                batch[fid] = [dat, comstart.copy()]
 
         if num_inputs == 3:
             batch_results = gendescr_3inp(model, batch, comstok, comlen, batchsize, strat='greedy')

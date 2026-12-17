@@ -58,3 +58,16 @@
 - → KHÔNG đánh giá lại được model standard (19.6) bằng trọng số tác giả: thiếu tokenizer tương ứng
 - → Thí nghiệm standard phải tự train; cần hỏi anh về nguồn dữ liệu khớp với model standard
 - Lỗi "No module named tokenizer" dù file tồn tại → do cache import → thêm importlib.invalidate_caches()
+
+## Kiểm tra dataset.pkl (data/standard), 17/12/2026
+- Load 19 giây, RAM +5.1GB → đủ để train song song 2 model trên 2 GPU
+- train 1,954,807 | val 104,273 | test 90,908 | tổng 2,149,988 (90.9/4.8/4.2%) → khớp paper
+- Độ dài: comment 13 | code 100 | AST 100 → khớp paper
+- dataset.pkl chứa sẵn tokenizer (comstok 44707, datstok 50000, smltok 50000) + config:
+  {datvocabsize 50000, comvocabsize 44707, smlvocabsize 50000, datlen 100, comlen 13, smllen 100}
+- Số lớn nhất trong dữ liệu = vocab - 1 cho cả 3 phần → dữ liệu và tokenizer khớp tuyệt đối
+- Key code là dtrain/dval/dtest; config dùng datvocabsize → khớp CODE TRONG FILE NÉN, không phải code GitHub
+- → Bước 3 sẽ port code trong file nén
+
+## Tiến độ
+- [x] Bước 2: dữ liệu đã kiểm tra xong (chưa upload HF)

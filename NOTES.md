@@ -81,3 +81,13 @@
 - Paper: Ba 9.47 | B1 25.7  | B2 11.0  | B3 6.1  | B4 4.7   → KHỚP
 - Bài học: chạy thử 2000 mẫu đầu cho BLEU 2.72 vì chỉ thuộc vài project → không đại diện
 - Prediction: HF nngan267/funcom-outputs/challenge/
+
+## ✅ KẾT QUẢ: Standard experiment (RQ1), 18/12/2026
+- Train lại 2 epoch (~4,75 giờ/epoch, 2x T4 song song), code tarball/standard đã port TF2
+- Chọn epoch theo BLEU trên val: ast E01 19,94 → E02 20,62; att E01 19,89 → E02 20,36 → chọn E02
+- Test (90.908 mẫu), greedy:
+  - ast-attendgru E02: Ba 19,37 | B1 38,88 | B2 21,96 | B3 14,74 | B4 11,17 (paper 19,6 / 39,3 / 22,2 / 14,9 / 11,4)
+  - attend-gru E02:    Ba 18,72 | B1 38,13 | B2 21,29 | B3 14,15 | B4 10,70 (paper 19,4 / 39,0 / 22,0 / 14,8 / 11,3)
+- Khác paper: 2 epoch thay vì chọn trong 10 (paper: tốt nhất ở epoch 5–6)
+- Lỗi gặp: chạy 2 predict song song + kernel notebook → hết RAM, kernel restart → chạy lần lượt
+- Prediction: HF nngan267/funcom-outputs/standard/predictions/
